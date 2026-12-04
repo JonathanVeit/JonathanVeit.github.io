@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core Framework · Jonathan Veit</title>
+<meta name="description" content="The generic balance format and Unity editor behind Stratosphere’s shared C# framework.">
+<link rel="canonical" href="https://jonathanveit.github.io/work/core-framework.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jonathanveit.github.io/work/core-framework.html">
+<meta property="og:title" content="Core Framework · Jonathan Veit"><meta property="og:description" content="The generic balance format and Unity editor behind Stratosphere’s shared C# framework.">
+<meta property="og:image" content="https://jonathanveit.github.io/assets/og/default.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw17">
+</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
+<main class="wrap inner" id="main"><header class="page-intro"><p class="eyebrow">Stratosphere Games · 2022–2026</p><h1>Core Framework</h1><p>We built the framework from scratch from 2022. I&#8217;m one of its main contributors and maintain its Unity package. I wrote the generic balance format that runs all of the studio&#8217;s games: engineers define the balance data structures, Unity renders an editor for them automatically, and game designers edit the data there. I also worked on the framework&#8217;s core: the ECS, the command pattern and the deterministic code shared by the Unity client and the .NET servers.</p></header><article class="block text"><h2>Editing the same data in Unity and Sheets</h2><p>Each data entry is typed JSON. A new entry can inherit values from a parent. The editor renders the fields for each type and round-trips the data with Google Sheets, where designers work on balancing.</p><figure class="figure sc-graph">
+        <div class="frame">
+          <svg viewBox="0 0 520 366" role="img" aria-labelledby="sc-dg-title">
+            <title id="sc-dg-title">Core framework: a Unity game client (with a Unity layer) and .NET game servers both use the engine-free core with the ECS, game data and Core modules; the data editor edits game data JSON files in git, which round-trip with Google Sheets and load into the game data module</title>
+            <defs><marker id="sc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
+            <rect class="dg-box" x="10" y="10" width="240" height="48" rx="4"/>
+            <text class="dg-text" x="130" y="30" text-anchor="middle">Unity game client</text><text class="dg-small" x="130" y="48" text-anchor="middle">phones and PC</text>
+            <rect class="dg-box" x="270" y="10" width="240" height="48" rx="4"/>
+            <text class="dg-text" x="390" y="30" text-anchor="middle">.NET game servers</text><text class="dg-small" x="390" y="48" text-anchor="middle">Azure Functions, ASP.NET Core</text>
+            <rect class="dg-box" x="10" y="90" width="240" height="52" rx="4"/>
+            <text class="dg-text" x="130" y="112" text-anchor="middle">Unity layer</text><text class="dg-small" x="130" y="130" text-anchor="middle">assets, cameras, debug console, UI</text>
+            <rect class="dg-mine" x="10" y="174" width="500" height="106" rx="3"/>
+            <text class="dg-small" x="260" y="193" text-anchor="middle">Engine-free C#, compiled into client and server</text>
+            <rect class="dg-box" x="24" y="204" width="150" height="62" rx="4"/>
+            <text class="dg-text" x="99" y="229" text-anchor="middle">ECS</text><text class="dg-small" x="99" y="249" text-anchor="middle">deterministic, state hash</text>
+            <rect class="dg-box" x="185" y="204" width="150" height="62" rx="4"/>
+            <text class="dg-text" x="260" y="229" text-anchor="middle">Game data</text><text class="dg-small" x="260" y="249" text-anchor="middle">game content as data</text>
+            <rect class="dg-box" x="346" y="204" width="150" height="62" rx="4"/>
+            <text class="dg-text" x="421" y="229" text-anchor="middle">Core</text><text class="dg-small" x="421" y="249" text-anchor="middle">DI, events, commands</text>
+            <rect class="dg-box" x="10" y="312" width="160" height="48" rx="4"/>
+            <text class="dg-text" x="90" y="332" text-anchor="middle">Data editor</text><text class="dg-small" x="90" y="350" text-anchor="middle">Unity editor tool</text>
+            <rect class="dg-box" x="185" y="312" width="150" height="48" rx="4"/>
+            <text class="dg-text" x="260" y="332" text-anchor="middle">Game data JSON</text><text class="dg-small" x="260" y="350" text-anchor="middle">files in git</text>
+            <rect class="dg-box" x="372" y="312" width="138" height="48" rx="4"/>
+            <text class="dg-text" x="441" y="332" text-anchor="middle">Google Sheets</text><text class="dg-small" x="441" y="350" text-anchor="middle">balancing</text>
+            <path class="dg-line" d="M130 58V88" marker-end="url(#sc-arrow)"/>
+            <path class="dg-line" d="M130 142V172" marker-end="url(#sc-arrow)"/>
+            <path class="dg-line" d="M390 58V172" marker-end="url(#sc-arrow)"/>
+            <path class="dg-line" d="M260 312V283" marker-end="url(#sc-arrow)"/>
+            <path class="dg-line" d="M170 336H183" marker-end="url(#sc-arrow)"/>
+            <path class="dg-line" d="M370 336H337" marker-start="url(#sc-arrow)" marker-end="url(#sc-arrow)"/>
+          </svg>
+        </div>
+        <figcaption>Simplified and redrawn. Highlighted: the part both client and server run.</figcaption>
+      </figure><h2>What I owned</h2><p>I moved the framework into a versioned Unity package. The studio’s games used different parts of it. The Desolation used the balance format and had its own shared simulation library.</p><nav class="pager" aria-label="More work"><a href="../index.html#work">All work</a><a href="the-desolation.html">How The Desolation shares game logic</a></nav></article></main>
+<footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-797a47194">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>

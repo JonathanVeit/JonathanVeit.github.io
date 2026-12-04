@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video-to-shorts automation · Jonathan Veit</title>
+<meta name="description" content="I built a pipeline for creators I’ve followed since school, with their permission. A model suggests moments from a transcript, ffmpeg cuts the video, and I approve each short on my phone.">
+<link rel="canonical" href="https://jonathanveit.github.io/work/video-to-shorts.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jonathanveit.github.io/work/video-to-shorts.html">
+<meta property="og:title" content="Video-to-shorts automation · Jonathan Veit"><meta property="og:description" content="I built a pipeline for creators I’ve followed since school, with their permission. A model suggests moments from a transcript, ffmpeg cuts the video, and I approve each short on my phone.">
+<meta property="og:image" content="https://jonathanveit.github.io/assets/og/video-to-shorts.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw17"><script src="../assets/js/zoom.js?v=7" defer></script>
+</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Personal project · 2026</p><h1>Video-to-shorts automation</h1><p class="subtitle">Long videos cut into shorts that I approve on my phone</p><p class="lead">I built a pipeline for creators I’ve followed since school, with their permission. A model suggests moments from a transcript, ffmpeg cuts the video, and I approve each short on my phone.</p></header>
+<div class="study-facts"><p><b>My contribution</b>I run this as an unpaid fan project, made with the creators&#8217; agreement and published on <a href="https://www.youtube.com/@Ansagenhauptmeister">YouTube</a>, <a href="https://www.instagram.com/ansagenhauptmeister/">Instagram</a> and <a href="https://www.tiktok.com/@ansagenhauptmeister_">TikTok</a>: 330+ shorts since July 2026. I designed the pipeline, reviewed the implementation and operate the publishing queue.</p><p><b>Stack</b>Python 3.13, FastAPI, SQLite, React 18, TypeScript, ffmpeg, whisper.cpp (GPU), ONNX Runtime, Telegram Bot API, YouTube, Instagram and TikTok publishing</p></div>
+<nav class="contents" aria-label="In this case study"><a href="#a-video-posted-twice">Incidents</a> <a href="#architecture">Architecture</a> <a href="#key-decisions">Key decisions</a></nav></div><div class="wrap"><section class="block text">
+    <h2 id="a-video-posted-twice">Incidents</h2>
+    <p>Early on, one video went out twice. Two more incidents followed: a stale Telegram button republished a finished video, and a discarded job came back to life mid-render. Now a finished or discarded job can&#8217;t change its status again, and manual actions check the current state first. Each incident got a regression test.</p>
+
+    <h2 id="architecture">Architecture</h2>
+    <figure class="figure">
+      <div class="frame">
+        <svg viewBox="0 0 720 300" role="img" aria-labelledby="kk-dg-title">
+          <title id="kk-dg-title">Video-to-shorts automation: a tool server runs discovery, download, transcription and rendering; an external LLM agent makes editorial calls; a Telegram bot collects approval; a scheduler publishes to three platforms; analytics feed a findings engine</title>
+          <rect class="dg-mine" x="20" y="30" width="430" height="150" rx="4"/><text class="dg-small" x="235" y="50" text-anchor="middle">tool server: owns all state, does the deterministic work</text>
+          <rect class="dg-box" x="40" y="70" width="80" height="44" rx="3"/><text class="dg-small" x="80" y="96" text-anchor="middle">discover</text>
+          <rect class="dg-box" x="140" y="70" width="90" height="44" rx="3"/><text class="dg-small" x="185" y="96" text-anchor="middle">transcribe</text>
+          <rect class="dg-box" x="250" y="70" width="80" height="44" rx="3"/><text class="dg-small" x="290" y="96" text-anchor="middle">render</text>
+          <rect class="dg-box" x="350" y="70" width="80" height="44" rx="3"/><text class="dg-small" x="390" y="96" text-anchor="middle">publish</text>
+          <text class="dg-small" x="235" y="150" text-anchor="middle">whisper on GPU · forced alignment · ffmpeg · slot scheduler</text>
+          <rect class="dg-box" x="500" y="30" width="200" height="60" rx="4"/><text class="dg-text" x="600" y="56" text-anchor="middle">LLM agent</text><text class="dg-small" x="600" y="75" text-anchor="middle">clips · titles · captions</text>
+          <rect class="dg-box" x="500" y="120" width="200" height="60" rx="4"/><text class="dg-text" x="600" y="146" text-anchor="middle">Telegram</text><text class="dg-small" x="600" y="165" text-anchor="middle">approve · reject · feedback</text>
+          <rect class="dg-box" x="20" y="220" width="250" height="56" rx="4"/><text class="dg-text" x="145" y="244" text-anchor="middle">YouTube · TikTok · Instagram</text><text class="dg-small" x="145" y="262" text-anchor="middle">per-account quotas</text>
+          <rect class="dg-box" x="330" y="220" width="370" height="56" rx="4"/><text class="dg-text" x="515" y="244" text-anchor="middle">Analytics → findings engine</text><text class="dg-small" x="515" y="262" text-anchor="middle">statistics decide; agent may only propose changes</text>
+          <path class="dg-line" d="M450 60H498" marker-end="url(#arrow)"/><path class="dg-line" d="M498 80H452" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M450 150H498" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M390 180L200 218" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M270 248H328" marker-end="url(#arrow)"/>
+        </svg>
+      </div>
+      <figcaption>Simplified. Only the tool server holds state.</figcaption>
+    </figure>
+
+    <h2 id="key-decisions">Key decisions</h2>
+    <div class="decision">
+      <h3>LLM vs. code</h3>
+      <p>The agent picks moments, rough cuts, titles and captions. Code decides exact frames, loudness and timing. The agent only reads text, so it gets vocal energy and pauses per line to find punchlines it can&#8217;t hear.</p>
+    </div>
+    <div class="decision">
+      <h3>Statistics in code</h3>
+      <p>Performance data goes through a findings engine that controls for false discoveries (Benjamini–Hochberg), so random noise isn&#8217;t mistaken for a trend. At first every data slice had to agree, so the more data I had, the harder it got to confirm anything. Now two thirds have to agree. The agent can suggest prompt changes, but only I can apply them.</p>
+    </div>
+
+    <nav class="pager" aria-label="Case studies">
+      <a href="../index.html#work">All work</a>
+      <a href="dawn-of-ages.html">Next case study · Dawn of Ages</a>
+    </nav>
+  </section>
+</div>
+</article></main><svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
+</svg>
+<footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-797a47194">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>

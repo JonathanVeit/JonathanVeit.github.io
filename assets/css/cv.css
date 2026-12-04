@@ -1,0 +1,110 @@
+/* CV page only. On screen it sits on top of site.css (loaded with media="screen") for the shared
+   header, footer and warm tokens; print uses this file alone, so the site design cannot change the printed CV. */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/Archivo-Variable-Latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+
+:root {
+  --paper: #1e1a16;
+  --ink: #eee5d6;
+  --muted: #b0a491;
+  --rule: #3b342c;
+  --cobalt: #e2893a;
+  --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.62 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+img, video, svg { max-width: 100%; height: auto; display: block; }
+h1, h2, h3, h4 { font-weight: 750; line-height: 1.12; margin: 0 0 0.55em; letter-spacing: -0.01em; }
+h1 { font-size: clamp(2.6rem, 1.6rem + 4.2vw, 5.4rem); font-stretch: 72%; font-weight: 800; line-height: 0.95; letter-spacing: -0.015em; }
+h2 { font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.4rem); font-stretch: 78%; font-weight: 800; letter-spacing: -0.005em; }
+h3 { font-size: 1.2rem; }
+p, ul, ol, dl { margin: 0 0 1em; }
+ul, ol { padding-left: 1.2em; }
+li { margin-bottom: 0.35em; }
+strong { font-weight: 650; }
+
+
+/* Hero */
+.hero { padding: 3rem 0 1.5rem; }
+.cv-facts { display: flex; flex-wrap: wrap; gap: 0.2rem 1.25rem; list-style: none; padding: 0; color: var(--muted); font-size: 0.95rem; }
+.cv-facts li { margin: 0; }
+/* CV */
+.cv { max-width: 54rem; padding-top: 2.5rem; }
+.cv h1 { margin-bottom: 0.2em; font-size: clamp(2.4rem, 1.8rem + 2.5vw, 3.6rem); }
+.cv .lede { font-size: 1.3rem; font-stretch: 85%; font-weight: 650; margin-bottom: 1rem; }
+.cv h2 { font-size: 1.35rem; font-stretch: 80%; border-bottom: 3px solid var(--ink); padding-bottom: 0.25rem; margin: 2.25rem 0 1rem; }
+.cv .role { display: grid; gap: 0 1.5rem; margin-bottom: 1.1rem; }
+@media (min-width: 640px) { .cv .role { grid-template-columns: 8rem minmax(0, 1fr); } }
+.cv .role .when { font-weight: 700; font-stretch: 85%; }
+.cv .role h3 { font-size: 1.08rem; margin: 0 0 0.25rem; }
+.cv ul { margin-bottom: 0.5rem; }
+.cv .skills dt { font-weight: 700; }
+.cv .skills dd { margin: 0 0 0.55rem; }
+.cv-download { margin: 1.25rem 0 0; font-weight: 650; }
+
+/* Screen only: headings in the site's wide cut, accent rules */
+@media screen {
+  .cv h1 { font-stretch: 122%; letter-spacing: -.025em; }
+  .cv .lede { color: var(--cobalt); font-stretch: 106%; font-weight: 550; }
+  .cv h2 { font-stretch: 118%; border-bottom: 2px solid var(--cobalt); }
+  .cv .role .when { color: var(--muted); }
+  .cv a { color: inherit; text-decoration-color: var(--cobalt); }
+  .cv .hero .updated { margin-top: 0.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+@media print {
+  @page { size: A4; margin: 11mm 14mm; }
+  :root { --paper: #fff; --ink: #111; --muted: #444; --rule: #bbb; --cobalt: #2747d8; }
+  :root { color-scheme: light; }
+  html, body { background: #fff; }
+  body { font-size: 9pt; line-height: 1.36; }
+  .cv .updated { margin: 0; }
+  .top, .contact, .skip, .cv-download { display: none !important; }
+  .hero { padding: 0 0 0.3rem; }
+  .cv h2 { break-after: avoid; }
+  .wrap { padding: 0; max-width: none; }
+  a { color: var(--ink); text-decoration: none; }
+  .cv { max-width: none; padding-top: 0; }
+  .cv h1 { font-size: 24pt; }
+  .cv .lede { font-size: 12pt; margin-bottom: 0.4rem; }
+  .cv h2 { font-size: 12pt; margin: 0.8rem 0 0.4rem; border-bottom-width: 1.5pt; }
+  .cv .role { grid-template-columns: 6rem minmax(0, 1fr); margin-bottom: 0.5rem; break-inside: avoid; }
+  .cv li { margin-bottom: 0.1em; }
+  .cv-facts { gap: 0.1rem 1rem; }
+}
+.cv .updated { color: var(--muted); font-size: 0.92rem; margin-top: -0.5rem; }
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 2rem; align-items: start; }
+.hero > div { grid-row: 1; }
+.cv-photo { grid-column: 2; grid-row: 1; width: 150px; border-radius: 3px; }
+@media (max-width: 639px) { .cv-photo { width: 96px; } }
+@media print { .cv-photo { width: 27mm; } }
+@media screen and (max-width: 640px) {
+  .cv { padding-top: 0; }
+  .cv .hero { display: block; padding-block: 28px 8px; }
+  .cv-photo { float: right; width: 68px; margin: 0 0 8px 12px; }
+  .cv-facts a { overflow-wrap: anywhere; }
+}
+@media print {
+  .foot { display: none; }
+  .cv .role { break-inside: auto; }
+  .cv .role h3, .cv .role p:has(> strong:first-child) { break-after: avoid; }
+  .cv li { break-inside: avoid; }
+}

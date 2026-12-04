@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kobold · Jonathan Veit</title>
+<meta name="description" content="I built an Android QA tool that lets an AI agent play by looking at the screen and tapping. Device logs and frame checks decide whether a test passes.">
+<link rel="canonical" href="https://jonathanveit.github.io/work/kobold.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jonathanveit.github.io/work/kobold.html">
+<meta property="og:title" content="Kobold · Jonathan Veit"><meta property="og:description" content="I built an Android QA tool that lets an AI agent play by looking at the screen and tapping. Device logs and frame checks decide whether a test passes.">
+<meta property="og:image" content="https://jonathanveit.github.io/assets/og/kobold.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw17"><script src="../assets/js/zoom.js?v=7" defer></script>
+</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Personal project · Since September 2026</p><h1>Kobold</h1><p class="subtitle">Testing Unity games on real phones</p><p class="lead">I built an Android QA tool that lets an AI agent play by looking at the screen and tapping. Device logs and frame checks decide whether a test passes.</p></header>
+<div class="study-facts"><p><b>My contribution</b>I designed the runner and tested the first three milestones on real hardware. Claude Code and Codex wrote parts of the code under my review.</p><p><b>Stack</b>Python 3.12, FastAPI, SQLite, MCP, Docker, adb / scrcpy, Codex CLI, Claude Code, Unity C# bridge</p></div>
+<nav class="contents" aria-label="In this case study"><a href="#what-the-first-phone-run-cost">What the first phone run cost</a> <a href="#architecture">Architecture</a> <a href="#key-decisions">Key decisions</a></nav></div>
+<figure class="shot">
+  <img src="../assets/img/kobold/run-findings.webp" alt="Kobold console: a smoke run on Age of Steel, each finding marked with where it came from" width="1600" height="654">
+  <figcaption>A real smoke run on Age of Steel, with the studio&#8217;s approval: each finding says whether it came from the game log, the agent or a performance check.</figcaption>
+</figure><div class="wrap"><section class="block text">
+    <h2 id="what-the-first-phone-run-cost">What the first phone run cost</h2>
+    <p>My first run used about 16 million tokens and cost $14, mostly raw screenshots. Fixing that cut the image payload by about 10×, and an A/B test showed 768 px frames were 37% cheaper per frame than larger ones, with no drop in accuracy.</p>
+    <figure class="figure">
+      <img src="../assets/img/kobold/run-crew.webp" alt="A running smoke test: three attempts on a Pixel 7a, a Samsung Galaxy and a Mi 9 Lite, each with its live phone screen" width="822" height="300" loading="lazy">
+      <figcaption>In one run, three phones play the same task, each on its own device.</figcaption>
+    </figure>
+    <figure class="figure">
+      <img src="../assets/img/kobold/run-attempt.webp" alt="One attempt in detail: the phone frame at step 9 in a tutorial battle, a step timeline and the list of taps, waits and a reported finding" width="908" height="904" loading="lazy">
+      <figcaption>One attempt in detail, with the frame the agent saw at each step and every tap, wait and finding.</figcaption>
+    </figure>
+
+    <h2 id="architecture">Architecture</h2>
+    <figure class="figure">
+      <div class="frame">
+        <svg viewBox="0 0 720 330" role="img" aria-labelledby="kob-dg-title">
+          <title id="kob-dg-title">Kobold: the console queues attempts; each attempt runs an agent CLI in a sandboxed container that drives a phone through MCP tools; oracles watch the device and decide the verdict</title>
+          <rect class="dg-box" x="20" y="40" width="150" height="70" rx="4"/><text class="dg-text" x="95" y="70" text-anchor="middle">Console · CLI · CI</text><text class="dg-small" x="95" y="90" text-anchor="middle">queue · reports</text>
+          <rect class="dg-box" x="220" y="20" width="230" height="130" rx="4"/><text class="dg-small" x="335" y="40" text-anchor="middle">sandboxed container, egress allowlist</text>
+          <rect class="dg-box" x="240" y="55" width="190" height="75" rx="3"/><text class="dg-text" x="335" y="85" text-anchor="middle">Agent CLI</text><text class="dg-small" x="335" y="105" text-anchor="middle">Codex or Claude Code</text>
+          <rect class="dg-box" x="240" y="200" width="190" height="50" rx="3"/><text class="dg-text" x="335" y="222" text-anchor="middle">MCP tool surface</text><text class="dg-small" x="335" y="239" text-anchor="middle">screenshot · zoom · tap</text>
+          <rect class="dg-box" x="500" y="180" width="90" height="120" rx="10"/><text class="dg-text" x="545" y="235" text-anchor="middle">Android</text><text class="dg-text" x="545" y="252" text-anchor="middle">phone</text>
+          <rect class="dg-mine" x="500" y="40" width="200" height="80" rx="4"/><text class="dg-text" x="600" y="68" text-anchor="middle">Oracles decide</text><text class="dg-small" x="600" y="88" text-anchor="middle">crash · ANR · stall · repeat</text><text class="dg-small" x="600" y="104" text-anchor="middle">app log · performance</text>
+          <path class="dg-line" d="M170 75H218" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M335 130V198" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M430 225H498" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M545 180V122" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M500 80H452" marker-end="url(#arrow)"/><text class="dg-small" x="476" y="72" text-anchor="middle">verdict</text>
+          <text class="dg-small" x="335" y="290" text-anchor="middle">agent text = evidence only</text>
+        </svg>
+      </div>
+      <figcaption>Simplified.</figcaption>
+    </figure>
+
+    <h2 id="key-decisions">Key decisions</h2>
+    <div class="decision">
+      <h3>Pass or fail from logs and frames</h3>
+      <p>LLM agents can read the screen, but they sometimes make things up and they are expensive. So only mechanical checks (oracles) on the device log, process table, frames and action trace can fail a run. A crash only the agent claims is listed as a disagreement.</p>
+    </div>
+    <div class="decision">
+      <h3>Why vision only</h3>
+      <p>A Unity game draws into a canvas, so classic UI automation can&#8217;t see its buttons. The first design let the agent tap UI elements by ID. On a real Unity game, pooled rows and generated names had no stable IDs, which silently disabled stall detection, so I removed widget taps.</p>
+    </div>
+    <div class="decision">
+      <h3>Sandboxed agents</h3>
+      <p>Each attempt runs in its own container with a non-root user, a read-only file system and an egress allowlist proxy.</p>
+    </div>
+
+    <h2 id="around-the-core">Other parts</h2>
+    <ul>
+      <li>A web console with roles and CSRF protection.</li>
+      <li>Multi-device runs, build diffs and flake rates.</li>
+      <li>Notion, Slack, Google Play and CI integrations.</li>
+      <li>A drop-in Unity C# bridge, and an MCP server so coding agents can queue runs.</li>
+    </ul>
+
+    <h2 id="what-i-d-do-differently">What I&#8217;d do differently</h2>
+    <p>I&#8217;d accept each milestone on real hardware before starting the next.</p>
+
+    <nav class="pager" aria-label="Case studies">
+      <a href="../index.html#work">All work</a>
+      <a href="video-to-shorts.html">Next case study · Video-to-shorts automation</a>
+    </nav>
+  </section>
+</div>
+</article></main><svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
+</svg>
+<footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-797a47194">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>
