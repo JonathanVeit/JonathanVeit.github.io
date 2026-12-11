@@ -9,23 +9,23 @@
 <meta property="og:image" content="https://jonathanveit.github.io/assets/og/age-of-steel.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=fw17"><script src="../assets/js/zoom.js?v=7" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw26"><script src="../assets/js/zoom.js?v=7" defer></script>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
-<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2025–2026</p><h1>Age of Steel</h1><p class="subtitle">One set of rules on the phone and server</p><p class="lead">The phone predicts city and economy actions. Azure replays those commands using the same game rules.</p></header>
-<div class="study-facts"><p><b>My contribution</b>I designed the backend in a team of two to three backend developers. I wrote the core libraries, the data models for the live-mode workers and most of the Unity network layer myself. Using the studio&#8217;s approved AI tools, coding agents implemented further features from my specs; I reviewed every change and was on call for all of it.</p><p><b>Stack</b>C#, .NET 10, Azure Functions (isolated worker), PostgreSQL / EF Core, Redis, Azure Service Bus, Azure SignalR, Firebase Auth, Unity 6, Angular, Jenkins</p></div>
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2025–2026</p><h1>Age of Steel</h1><p class="subtitle">One set of rules on phone and server</p><p class="lead">I wrote most of the backend, based on what I learned on Dawn of Ages.<br>Shared multiplayer maps, deterministic game logic, payments and a custom GM tool.</p></header>
+<div class="study-facts"><p><b>My contribution</b>I designed the backend in a team of two to three backend developers. I took care of the core libraries, the data models for the shared session workers and most of the Unity network layer. Using the studio’s approved AI tools, I built fraud monitoring end to end (Google Play and App Store integration, GM tool frontend) and the GM tool frontend for the shared-map mode. I reviewed every change and was on call for it.</p><p><b>Stack</b>C#, .NET 10, Azure Functions (isolated worker), PostgreSQL / EF Core, Redis, Azure Service Bus, Azure SignalR, Firebase Auth, Unity 6, Angular, Jenkins</p></div>
 <nav class="contents" aria-label="In this case study"><a href="#a-new-backend">A new backend</a> <a href="#arch-title">Architecture</a> <a href="#dec-title">Key decisions</a></nav></div><figure class="shot two">
   <img src="../assets/img/games/aos-command.webp" width="1600" height="900" alt="Age of Steel: tanks and infantry fighting in a desert town">
   <img src="../assets/img/games/aos-base.webp" width="1500" height="844" alt="Age of Steel: a desert base with tents, trucks and fuel tanks seen from above">
   <figcaption><span>Age of Steel, in soft launch on iOS and Android since May 2026.</span> <span>Screenshots from the public <a href="https://play.google.com/store/apps/details?id=com.StratosphereGames.AgeofSteel">Google Play store page</a>. © Stratosphere Games.</span></figcaption>
 </figure><div class="wrap"><section class="block text">
     <h2 id="a-new-backend">A new backend</h2>
-    <p>Dawn of Ages depended on a third-party backend service. For Age of Steel we dropped it. The server pushes updates instead of clients polling. Each feature has its own minimum app version, so outdated clients are blocked from it instead of breaking.</p>
+    <p>My first professional project, Dawn of Ages, depended on a third-party backend service (PlayFab). For Age of Steel, my design dropped it completely. The core backend runs fully on Azure, with Firebase as the only external service. The architecture is also simpler: the Azure Functions server uses EF Core directly.</p>
   </section>
 </div>
 
 <div class="wrap"><section class="block text" aria-labelledby="arch-title">
     <h2 id="arch-title">Architecture</h2>
-    <p>The Unity client runs the game rules and sends the player&#8217;s commands. The server re-runs them, stores the result and pushes changes back.</p>
+    <p>The Unity client runs the game rules and sends the player’s commands. The server re-runs them, stores the result and pushes changes back.</p>
   <figure class="figure dg"><div class="frame">
     <svg class="wide" viewBox="0 0 1020 430" role="img" aria-labelledby="dg-w-title">
       <title id="dg-w-title">Age of Steel backend: the Unity client sends HTTPS command batches across the network to Azure Functions, which use PostgreSQL, Redis and Service Bus; live-session workers process queued commands; SignalR pushes changes back to the client. Firebase Auth handles sign-in only.</title>
@@ -77,28 +77,32 @@
   <section class="block text" aria-labelledby="dec-title">
     <h2 id="dec-title">Key decisions</h2>
     <div class="decision">
+      <h3>Moving away from PlayFab</h3>
+      <p>Dawn of Ages started on PlayFab, with constraints inherited from an earlier project, and I relied too much on PlayFab features for player data and leaderboards. As the game grew, that became costly and limiting for new features. So I wrote a cost review with benefit, effort and risk for each part, and together with my team we built those domains on our own Azure services for Age of Steel: leaderboards in Redis, player data in PostgreSQL and compressed balancing data over our CDN.</p>
+    </div>
+    <div class="decision">
       <h3>Server re-simulation</h3>
-      <p>Client and server share the same deterministic ECS game logic, so the server runs the player&#8217;s commands again. If the results don&#8217;t match, the client reloads the server state. This costs more server CPU, which was worth it because the rules live in one place.</p>
+      <p>As in Dawn of Ages, the client and server share the same deterministic ECS game logic, so all player interactions get real-time feedback in the game. If the server disagrees with the client’s outcome, it triggers a soft reload.</p>
     </div>
     <div class="decision">
       <h3>Session queues</h3>
-      <p>Commands for each shared map go into their own Service Bus session, so they run in order on one consumer instead of using database locks. One worker app per mode processes them. Delivery is at-least-once, so consumers are idempotent.</p>
+      <p>The real-time multiplayer features needed new infrastructure to support more players per group. That’s why we went with session-enabled Service Bus queues. Commands for each shared map get queued into their own Service Bus session, so they run in order on one worker instead of using database locks. Delivery is at-least-once, so consumers are idempotent.&nbsp;</p>
     </div>
     <div class="decision">
-      <h3>Copying the first live mode</h3>
-      <p>The second live mode got its own data context, queue and worker. We didn&#8217;t know yet what a third mode would need, so I copied instead of building a shared layer.</p>
+      <h3><br></h3>
+      <p><br></p>
     </div>
 
     <h2 id="built-title">Also built</h2>
     <ul>
-        <li>Most of the Unity network layer and a local mock backend, so the game runs without a server.</li>
-        <li>Receipt validation for Google Play and the App Store, refund webhooks and fraud alerts to Slack.</li>
-        <li>An analytics framework with typed events, sending to Tenjin attribution, GameAnalytics, Unity Analytics and the Facebook SDK.</li>
-        <li>Clans, chat, leaderboards and a KPI dashboard on BigQuery.</li>
+        <li>Most of the Unity network layer and a local backend mock, so the game runs without a server in offline mode</li>
+        <li>Receipt validation for Google Play and the App Store, refund webhooks and fraud alerts</li>
+        <li>An analytics framework with typed events, sending to several services such as GameAnalytics, Tenjin, Unity Analytics and the Facebook SDK</li>
+        <li>Clans, chat, leaderboards and a KPI dashboard with BigQuery</li>
     </ul>
 
-    <h2 id="diff-title">What I&#8217;d do differently</h2>
-    <p>I&#8217;d settle how background workers are versioned before the first one ships.</p>
+    <h2 id="diff-title">What I’d do differently</h2>
+    <p>I’d settle how background workers are versioned before the first one ships.</p>
     
     <nav class="pager" aria-label="Case studies">
       <a href="../index.html#work">All work</a>
@@ -108,4 +112,4 @@
 </div>
 </article></main>
 <footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
-<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-797a47194">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-dev">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>

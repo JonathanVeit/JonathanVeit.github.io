@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Kingdom: Medieval Tales · Jonathan Veit</title>
+<meta name="description" content="I set up the game from the Dawn of Ages codebase and connected it to its own backend, then reworked its productivity system and added villager perks.">
+<link rel="canonical" href="https://jonathanveit.github.io/work/the-kingdom.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jonathanveit.github.io/work/the-kingdom.html">
+<meta property="og:title" content="The Kingdom: Medieval Tales · Jonathan Veit"><meta property="og:description" content="I set up the game from the Dawn of Ages codebase and connected it to its own backend, then reworked its productivity system and added villager perks.">
+<meta property="og:image" content="https://jonathanveit.github.io/assets/og/the-kingdom.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw26"><script src="../assets/js/zoom.js?v=7" defer></script><script src="../assets/js/yt.js?v=3" defer></script>
+</head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2025–2026</p><h1>The Kingdom: Medieval Tales</h1><p class="subtitle">City economy systems on a proven backend</p><p class="lead">I set up this project’s backend from the proven Dawn of Ages infrastructure and connected all services. After that I mostly worked on the client-side features: reworked the productivity system and added villager perks. Published by BoomBit, <a href="https://play.google.com/store/apps/details?id=com.stratospheregames.The.Kingdom.Medieval.Tales.Strategy.Building.Games">10K+ Google Play downloads</a>.</p></header>
+<div class="study-facts"><p><b>My contribution</b>The only backend developer in a team of 4–6 developers. I set up the backend and its environments, connected the client to it and was on call for the live game. In the shared ECS I built the productivity and research modifiers and the villager perk system.</p><p><b>Stack</b>C#, Unity (URP, Addressables), Core Framework ECS and blueprints, Azure Functions, message queues, SignalR, Photon Chat, CDN, Jenkins, AppsFlyer</p></div>
+<nav class="contents" aria-label="In this case study"><a href="#a-new-game-on-a-proven-backend">A new game on a proven backend</a> <a href="#architecture">Architecture</a> <a href="#what-i-built">What I built</a></nav></div><figure class="shot strip">
+  <a class="yt" data-yt="T9JEDghYA-c" href="https://www.youtube.com/watch?v=T9JEDghYA-c" aria-label="Play video: The Kingdom: Medieval Tales official trailer">
+    <img src="../assets/img/games/tk-trailer.webp" alt="" width="1280" height="720"><span class="play big">▶ Watch trailer</span>
+  </a>
+  <div class="stack">
+    <img src="../assets/img/games/tk-refine.webp" alt="Fields, a windmill and workshops in the town, with a character presenting them" width="1280" height="720">
+    <img src="../assets/img/games/tk-perks.webp" alt="Villager screen with perks and attributes such as strength and agility" width="1280" height="720">
+  </div>
+  <figcaption>Official trailer and screenshots from the public <a href="https://play.google.com/store/apps/details?id=com.stratospheregames.The.Kingdom.Medieval.Tales.Strategy.Building.Games">Google Play page</a>. © Stratosphere Games / BoomBit. The trailer loads from YouTube when played.</figcaption>
+</figure><div class="wrap"><section class="block text">
+    <h2 id="a-new-game-on-a-proven-backend">A new game on a proven backend</h2>
+    <p>The studio wanted to build a medieval city builder without designing a new backend. In 2025 I moved the <a href="dawn-of-ages.html">Dawn of Ages</a> backend setup to the new project and connected its services: its own message queues, server and SignalR, CDN, Photon Chat and purchasing. Then I connected the client to it and switched it to the company’s <a href="core-framework.html">Core Framework</a> package. When Dawn of Ages moved on to version 1.7.10, I merged the new client and server code into The Kingdom in two days, so the new game kept every fix.</p>
+
+    <h2 id="architecture">Architecture</h2>
+    <figure class="figure">
+      <div class="frame">
+        <svg viewBox="0 0 720 300" role="img" aria-labelledby="tk-dg-title">
+          <title id="tk-dg-title">The Kingdom: the Unity client with city systems talks to Azure Functions with SignalR push; a server inbox consumer handles referral rewards from a message queue; each of the four environments has its own CDN content and configuration</title>
+          <rect class="dg-box" x="20" y="40" width="190" height="110" rx="4"/>
+          <text class="dg-text" x="115" y="72" text-anchor="middle">Unity client</text><text class="dg-small" x="115" y="92" text-anchor="middle">city ECS on blueprints</text>
+          <rect class="dg-mine" x="40" y="104" width="150" height="34" rx="3"/><text class="dg-small" x="115" y="126" text-anchor="middle">productivity, research, perks</text>
+          <rect class="dg-box" x="290" y="40" width="190" height="110" rx="4"/>
+          <text class="dg-text" x="385" y="72" text-anchor="middle">Azure Functions</text><text class="dg-small" x="385" y="92" text-anchor="middle">shared C# game logic</text><text class="dg-small" x="385" y="110" text-anchor="middle">SignalR push</text><text class="dg-small" x="385" y="128" text-anchor="middle">keep-warm timer</text>
+          <rect class="dg-mine" x="540" y="40" width="160" height="56" rx="3"/><text class="dg-text" x="620" y="64" text-anchor="middle">Server inbox</text><text class="dg-small" x="620" y="83" text-anchor="middle">referral rewards</text>
+          <rect class="dg-box" x="540" y="116" width="160" height="34" rx="4"/><text class="dg-text" x="620" y="138" text-anchor="middle">Message queue</text>
+          <rect class="dg-mine" x="20" y="200" width="680" height="80" rx="3"/>
+          <text class="dg-text" x="360" y="226" text-anchor="middle">Four environments, each with its own CDN content and configuration</text>
+          <text class="dg-small" x="105" y="258" text-anchor="middle">Development</text><text class="dg-small" x="275" y="258" text-anchor="middle">QA</text><text class="dg-small" x="445" y="258" text-anchor="middle">Feature</text><text class="dg-small" x="615" y="258" text-anchor="middle">Live</text>
+          <path class="dg-line" d="M210 95H288" marker-end="url(#arrow)"/>
+          <text class="dg-small" x="249" y="85" text-anchor="middle">commands</text>
+          <path class="dg-line" d="M480 133H538" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M620 116V98" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M115 150V198" marker-end="url(#arrow)"/>
+          <path class="dg-line" d="M385 150V198" marker-end="url(#arrow)"/>
+        </svg>
+      </div>
+      <figcaption>Simplified. Highlighted: the parts I set up or built.</figcaption>
+    </figure>
+
+    <h2 id="what-i-built">What I built</h2>
+    <div class="decision">
+      <h3>Productivity rework</h3>
+      <p>Buildings and villagers give modifiers that scale crafting, refining time and research. I reworked the existing system so modifiers are specific to each resource and level, and extended it to take research into account. The modifiers run in the shared game library, so client and server always compute the same results. All values live in balancing data, so game designers set up new buildings such as the Carpenter, Quarry and Florist without code changes.</p>
+    </div>
+    <div class="decision">
+      <h3>Villager perks</h3>
+      <p>Villagers get random perks, with edge cases handled and at least one perk guaranteed. A data integrity test checks that rule on the balancing data at build time.</p>
+    </div>
+    <div class="decision">
+      <h3>On call for the live game</h3>
+      <p>I mainly kept the backend running after launch and ported several features from Dawn of Ages, like referral codes that go through the existing server inbox system.</p>
+    </div>
+
+    <h2 id="also-built">Also built</h2>
+    <ul>
+      <li>Live configuration for offers, Photon Chat and analytics events.</li>
+      <li>Fixes to the blueprint editor for the city data.</li>
+    </ul>
+
+    <nav class="pager" aria-label="Case studies">
+      <a href="../index.html#work">All work</a>
+      <a href="dawn-of-ages.html">Next case study · Dawn of Ages</a>
+    </nav>
+  </section>
+</div>
+</article></main><svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
+</svg>
+<footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-dev">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>

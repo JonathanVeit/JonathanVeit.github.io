@@ -113,6 +113,13 @@ figcaption,.caption { color: var(--muted); font-size: .82rem; padding-top: 5px; 
 .shot.two { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 12px; }
 .shot img { width: 100%; height: clamp(90px,14vw,200px); object-fit: cover; }
 .shot figcaption { grid-column: 1/-1; }
+.shot.strip { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 4px 12px; }
+.shot.strip .yt img,.shot.strip > img { width: 100%; height: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.shot.strip .stack { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; min-height: 0; contain: size; }
+.shot.strip .stack img,.shot.strip .stack video { width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.yt .play.big { left: 50%; top: 50%; bottom: auto; transform: translate(-50%,-50%); padding: 10px 18px; font-size: 1rem; border: 1px solid var(--accent); }
+.yt:hover .play.big { background: var(--accent); color: var(--bg); }
+@media (max-width: 760px) { .shot.strip { grid-template-columns: 1fr; } .shot.strip .stack { grid-template-columns: 1fr 1fr; grid-template-rows: none; contain: none; } .shot.strip .stack img,.shot.strip .stack video { height: clamp(90px,24vw,200px); } }
 .defs { position: absolute; }
 .block { padding-top: 36px; }
 .text { max-width: 78ch; }
@@ -215,7 +222,7 @@ img.zoomable { cursor: zoom-in; }
 :root { --max: 1560px; --side: max(var(--gutter), calc((100vw - var(--max)) / 2 + var(--gutter))); }
 .wrap,.top,.opening,.foot { width: 100%; }
 .wrap,.top,.foot { padding-inline: var(--side); }
-.top { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+.top { position: sticky; top: 0; z-index: 10; background: var(--bg); }
 .opening { grid-template-columns: calc(var(--side) - var(--gutter) + (min(100vw, var(--max)) - 2 * var(--gutter)) * .35) minmax(0,1fr); }
 .profile { padding-left: var(--side); }
 .selection { padding-right: var(--side); }
@@ -273,3 +280,11 @@ main.inner:has(.block.text) { max-width: none; }
 .shot img[src*="doa-city"] { object-position: 50% 24%; }
 .shot img[src*="doa-battle"] { object-position: 50% 68%; }
 .shot img[src*="des-boss"] { object-position: 50% 3%; }
+/* Home: the More work list starts dark and unveils as it scrolls into view. Browsers without scroll timelines show it normally. */
+@keyframes unveil { from { opacity: .1; filter: brightness(.3); } to { opacity: 1; filter: none; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .more .index-list li { animation: unveil linear both; animation-timeline: view(); animation-range: entry 0% cover 30%; }
+    .more .peek, .more .other-links { animation: unveil linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  }
+}

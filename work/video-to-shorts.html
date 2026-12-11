@@ -9,14 +9,11 @@
 <meta property="og:image" content="https://jonathanveit.github.io/assets/og/video-to-shorts.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=fw17"><script src="../assets/js/zoom.js?v=7" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw26"><script src="../assets/js/zoom.js?v=7" defer></script>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
-<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Personal project · 2026</p><h1>Video-to-shorts automation</h1><p class="subtitle">Long videos cut into shorts that I approve on my phone</p><p class="lead">I built a pipeline for creators I’ve followed since school, with their permission. A model suggests moments from a transcript, ffmpeg cuts the video, and I approve each short on my phone.</p></header>
-<div class="study-facts"><p><b>My contribution</b>I run this as an unpaid fan project, made with the creators&#8217; agreement and published on <a href="https://www.youtube.com/@Ansagenhauptmeister">YouTube</a>, <a href="https://www.instagram.com/ansagenhauptmeister/">Instagram</a> and <a href="https://www.tiktok.com/@ansagenhauptmeister_">TikTok</a>: 330+ shorts since July 2026. I designed the pipeline, reviewed the implementation and operate the publishing queue.</p><p><b>Stack</b>Python 3.13, FastAPI, SQLite, React 18, TypeScript, ffmpeg, whisper.cpp (GPU), ONNX Runtime, Telegram Bot API, YouTube, Instagram and TikTok publishing</p></div>
-<nav class="contents" aria-label="In this case study"><a href="#a-video-posted-twice">Incidents</a> <a href="#architecture">Architecture</a> <a href="#key-decisions">Key decisions</a></nav></div><div class="wrap"><section class="block text">
-    <h2 id="a-video-posted-twice">Incidents</h2>
-    <p>Early on, one video went out twice. Two more incidents followed: a stale Telegram button republished a finished video, and a discarded job came back to life mid-render. Now a finished or discarded job can&#8217;t change its status again, and manual actions check the current state first. Each incident got a regression test.</p>
-
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Personal project · 2026</p><h1>Video-to-shorts automation</h1><p class="subtitle">Long videos cut into shorts that I approve on my phone</p><p class="lead">In my free time I built a pipeline for two creators I’ve followed since school, with their permission. An agent suggests moments from a transcript, ffmpeg cuts the video, and I give feedback and approve each short over Telegram.</p></header>
+<div class="study-facts"><p><b>My contribution</b>I run this as an unpaid fan project, publishing the shorts on <a href="https://www.youtube.com/@Ansagenhauptmeister">YouTube</a>, <a href="https://www.instagram.com/ansagenhauptmeister/">Instagram</a> and <a href="https://www.tiktok.com/@ansagenhauptmeister_">TikTok</a>: 330+ videos since July 2026. I designed the pipeline and the split between agent and code, and reviewed what the coding agents implemented. I built it mainly to sharpen my AI engineering skills.</p><p><b>Stack</b>Python 3.13, FastAPI, SQLite, React 18, TypeScript, ffmpeg, whisper.cpp (GPU), ONNX Runtime, Telegram Bot API, YouTube, Instagram and TikTok publishing</p></div>
+<nav class="contents" aria-label="In this case study"><a href="#architecture">Architecture</a> <a href="#a-video-posted-twice">Incidents</a> <a href="#key-decisions">Key decisions</a></nav></div><div class="wrap"><section class="block text">
     <h2 id="architecture">Architecture</h2>
     <figure class="figure">
       <div class="frame">
@@ -41,19 +38,22 @@
       <figcaption>Simplified. Only the tool server holds state.</figcaption>
     </figure>
 
+    <h2 id="a-video-posted-twice">Incidents</h2>
+    <p>Early on, one video went out twice. Two more incidents followed: a stale Telegram button republished a finished video, and a discarded video job came back to life mid-render. Now a finished or discarded job can’t change its status again, and manual actions check the current state first. Each incident got a regression test afterwards.</p>
+
     <h2 id="key-decisions">Key decisions</h2>
     <div class="decision">
-      <h3>LLM vs. code</h3>
-      <p>The agent picks moments, rough cuts, titles and captions. Code decides exact frames, loudness and timing. The agent only reads text, so it gets vocal energy and pauses per line to find punchlines it can&#8217;t hear.</p>
+      <h3>Agent vs. code</h3>
+      <p>The Hermes agent picks funny moments, does rough cuts and proposes titles and captions. Code decides exact frames, loudness and timing. The agent only reads a transcript, so it gets computed vocal energy and pauses per line to find punchlines it can’t hear.</p>
     </div>
     <div class="decision">
       <h3>Statistics in code</h3>
-      <p>Performance data goes through a findings engine that controls for false discoveries (Benjamini–Hochberg), so random noise isn&#8217;t mistaken for a trend. At first every data slice had to agree, so the more data I had, the harder it got to confirm anything. Now two thirds have to agree. The agent can suggest prompt changes, but only I can apply them.</p>
+      <p>Later I also collected performance data, which goes through a findings engine that controls for false discoveries (Benjamini–Hochberg), so noise isn’t mistaken for a real trend. At first every data slice had to agree, so the more data I had, the harder it got to confirm anything. Now two thirds have to agree. The agent can also suggest prompt changes based on my feedback, which I have to approve.</p>
     </div>
 
     <nav class="pager" aria-label="Case studies">
       <a href="../index.html#work">All work</a>
-      <a href="dawn-of-ages.html">Next case study · Dawn of Ages</a>
+      <a href="the-kingdom.html">Next case study · The Kingdom</a>
     </nav>
   </section>
 </div>
@@ -61,4 +61,4 @@
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
 </svg>
 <footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
-<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-797a47194">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-dev">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>

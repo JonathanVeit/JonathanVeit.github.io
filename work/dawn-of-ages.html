@@ -9,17 +9,23 @@
 <meta property="og:image" content="https://jonathanveit.github.io/assets/og/dawn-of-ages.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=fw17"><script src="../assets/js/zoom.js?v=7" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=fw26"><script src="../assets/js/zoom.js?v=7" defer></script><script src="../assets/js/yt.js?v=3" defer></script>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
-<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2020–2026</p><h1>Dawn of Ages</h1><p class="subtitle">Six years on a live game server</p><p class="lead">I wrote the first game server for the prototype, then built Clan War, payments and Discord features as the game grew to <a href="https://play.google.com/store/apps/details?id=com.stratospheregames.miniciv">1M+ Google Play downloads</a>.</p></header>
-<div class="study-facts"><p><b>My contribution</b>Main author of the game server (729 of 762 commits) in a backend team of two to three. On call for several years while thousands of people around the world played it every day. A colleague owned the GM tools and basic Azure setup.</p><p><b>Stack</b>C#, Azure Functions, PlayFab, ASP.NET Core, PostgreSQL / EF Core, Redis, SignalR, Service Bus, Application Insights, Unity 6, Angular, Jenkins</p></div>
-<nav class="contents" aria-label="In this case study"><a href="#keeping-the-game-live-during-updates">Keeping the game live during updates</a> <a href="#architecture">Architecture</a> <a href="#key-decisions">Key decisions</a></nav></div><figure class="shot two">
-  <img src="../assets/img/games/doa-city.webp" alt="A medieval city on a river, seen from above" width="1200" height="675">
-  <img src="../assets/img/games/doa-battle.webp" alt="Two armies clashing on a grassy battlefield" width="1200" height="675">
-  <figcaption>Screenshots from the public <a href="https://store.steampowered.com/app/3247200/Dawn_of_Ages/">Steam store page</a>. © Stratosphere Games.</figcaption>
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2020–2026</p><h1>Dawn of Ages</h1><p class="subtitle">Six years on a live game server</p><p class="lead">I wrote the first game server for the prototype, and later built Clan War, payments and Discord features as the game grew to <a href="https://play.google.com/store/apps/details?id=com.stratospheregames.miniciv">1M+ Google Play downloads</a>.</p></header>
+<div class="study-facts"><p><b>My contribution</b>Main author of the game server (729 of 762 commits) in a backend team of two to three developers. On call for several years while thousands of people around the world played it every day. A colleague owned the GM tools and basic Azure setup.</p><p><b>Stack</b>C#, Azure Functions, PlayFab, ASP.NET Core, PostgreSQL / EF Core, Redis, SignalR, Service Bus, Application Insights, Unity 6, Angular, Jenkins</p></div>
+<nav class="contents" aria-label="In this case study"><a href="#keeping-the-game-live-during-updates">Keeping the game live during updates</a> <a href="#architecture">Architecture</a> <a href="#key-decisions">Key decisions</a></nav></div><figure class="shot strip">
+  <a class="yt" data-yt="aLA3r3TeQ7Y" href="https://www.youtube.com/watch?v=aLA3r3TeQ7Y" aria-label="Play video: Dawn of Ages official trailer">
+    <img src="../assets/img/games/doa-trailer.webp" alt="" width="1280" height="720"><span class="play big">▶ Watch trailer</span>
+  </a>
+  <div class="stack">
+    <img src="../assets/img/games/doa-city.webp" alt="A medieval city on a river, seen from above" width="1200" height="675">
+    <img src="../assets/img/games/doa-battle.webp" alt="Two armies clashing on a grassy battlefield" width="1200" height="675">
+  </div>
+  <figcaption>Official trailer and screenshots from the public <a href="https://store.steampowered.com/app/3247200/Dawn_of_Ages/">Steam store page</a>. © Stratosphere Games. The trailer loads from YouTube when played.</figcaption>
 </figure><div class="wrap"><section class="block text">
     <h2 id="keeping-the-game-live-during-updates">Keeping the game live during updates</h2>
-    <p>I wrote the first backend as Azure Functions with PlayFab for accounts and player data. Client and server run our own game simulation (ECS). The client predicts each command and the server checks it. From 2023 I built the live features without breaking existing saves or older app versions. Servers are deployed per client version and player data migrates lazily on first access, so updates ship without a maintenance window.</p>
+    <p>I wrote the first backend as Azure Functions on PlayFab. Later features moved more and more data to Azure PostgreSQL. Every client version gets its own function app in each region, created by our CI/CD. The client picks its region from its country and builds the server address from region and version, so a player in Japan on 3.1.0 talks to the Asia app for 3.1.0. Usually three to four versions run per region, and a remote config tells outdated clients the oldest supported one.</p>
+    <p>All versions share one central database. Migrations are additive only, and player data migrates lazily on first login. Once an account has logged in with a newer version, older versions can no longer log in, so an old client never overwrites data it doesn’t know. Updates ship without a maintenance window.</p>
 
     <h2 id="architecture">Architecture</h2>
     <figure class="figure">
@@ -51,30 +57,31 @@
           <path class="dg-line" d="M85 250V202" marker-end="url(#arrow)"/>
         </svg>
       </div>
-      <figcaption>Simplified. Highlighted are the live features I built from 2023 on.</figcaption>
+      <figcaption>Simplified. Highlighted are the live features I built from 2023.</figcaption>
     </figure>
 
     <h2 id="key-decisions">Key decisions</h2>
     <div class="decision">
+      <h3>Server re-simulation</h3>
+      <p>The client and server run our own game simulation inside an ECS. Each player interaction is a command. The client applies it locally, so the player gets instant feedback, and sends the commands in batches. The server replays them with the same rules. If the result differs, the server state wins and clients do a soft reload without getting kicked out of the game.</p>
+    </div>
+    <div class="decision">
       <h3>Clan War race conditions</h3>
-      <p>Clan War data lives in PostgreSQL and is changed by many players at once, and clan modes produced race conditions such as a capture reward being granted twice. I enforce limits such as Clan Duel attack caps atomically in the write, with locks where several players touch one object.</p>
+      <p>By design, several players could fight an outpost’s NPC defenders at the same time, and whoever won claimed it. When two fights ended at the same moment, both results claimed the outpost and the second overwrote the first. Players reported it before QA could reproduce it. I added a row lock on the outpost and a re-check inside it: the first result to commit claims the outpost, and the second player is told that someone else got there first. The lock lives in PostgreSQL, not in memory, because the ASP.NET Core web app behind Clan War can scale out to several instances.</p>
     </div>
     
     <div class="decision">
-      <h3>Cost review before building</h3>
-      <p>Before changing anything, I wrote a cost review of our backend, with benefit, effort and risk for each item, such as compressing balancing data and depending less on PlayFab. From it we built in-house leaderboards and Redis caching. Together the changes cut our backend costs by over 30%.</p>
+      <h3>Faster login for the most loyal players</h3>
+      <p>Our longest-playing players had the biggest accounts and the slowest logins. The login loaded PlayFab data in several sequential requests and ran the server steps one after another. I combined the PlayFab requests into one and made the server steps run in parallel, so loading balancing data from the CDN no longer waits for account data from PostgreSQL. Comparing app versions in BigQuery, one week before and after the release, the p90 login time (login until reaching the city) for players at level 100+ dropped by 40%.</p>
     </div>
     <div class="decision">
-      <h3>Faster login for our most loyal players</h3>
-      <p>Our longest-playing players had the biggest profiles and the slowest logins. I combined the login payload and loaded independent data in parallel, so login for them is now twice as fast.</p>
-    </div>
-    <div class="decision">
-      <h3>Incident: latency spikes from old balancing versions</h3>
-      <p>We saw it in our automated morning status reports and in overnight reports from players on Discord. When players returned after a long break, the server replayed their missing commands with very old balancing versions. Those weren&#8217;t cached, so each one was loaded from the CDN and latency spiked. Now the replay only uses cached versions and falls back to the newest one. If an old version is gone, the result can differ from what the client predicted, but this happens during login, so the player simply gets the server state without an extra reload.</p>
+      <h3>Incident: latency spikes from old clients</h3>
+      <p>The spikes showed up in our automated status reports and in several player reports on Discord. When players returned after longer breaks, the server sometimes had to replay their last missing interactions with old versions of our balancing data. Those weren’t cached in memory, so each one had to be loaded from the CDN and latency spiked. The fix: the replay now uses only cached versions and falls back to the newest one. If an old version is no longer available, the result can differ from what the client predicted back then. But this happens automatically during login, so the player doesn’t notice and simply gets the server state without an additional reload.</p>
     </div>
     <div class="decision">
       <h3>Purchase validation</h3>
-      <p>On every store, a purchase is only completed after server-side validation. Redelivery is idempotent and purchase IDs survive app restarts, which covers crashes mid-purchase. Our own purchase tracking runs over Service Bus.</p>
+      <p>PlayFab validates each purchase on the server and grants an item to the player’s inventory. Claiming the purchase consumes that item, so it can only be claimed once. If a claim didn’t go through, for example because the player got kicked out, the next login delivers the reward as an inbox message. Our own tracking on Azure Service Bus logs every step of the purchase, and support sees it in the GM tool.</p>
+      <p>The weak spot: the item was consumed before the save, so a failed save lost the reward. Those rare cases showed up as a missing step in the tracking, and support compensated the players. In Age of Steel we dropped PlayFab for this, and claim and grant now run in one database transaction.</p>
     </div>
 
     <h2 id="also-built">Also built</h2>
@@ -87,7 +94,7 @@
 
     <nav class="pager" aria-label="Case studies">
       <a href="../index.html#work">All work</a>
-      <a href="the-desolation.html">Next case study · The Desolation</a>
+      <a href="age-of-steel.html">Next case study · Age of Steel</a>
     </nav>
   </section>
 </div>
@@ -95,4 +102,4 @@
   <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
 </svg>
 <footer class="foot" id="contact"><div><strong>Jonathan Veit</strong> <span>Thuringia, Germany</span></div>
-<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-797a47194">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>
+<nav aria-label="Contact links"><a href="mailto:jonathanveit@web.de">jonathanveit@web.de</a> <a href="https://www.linkedin.com/in/jonathan-veit-dev">LinkedIn</a> <a href="https://github.com/JonathanVeit">GitHub</a> <a href="https://www.youtube.com/@jonathanveit9916">YouTube</a> <a href="../Jonathan-Veit-CV.pdf">CV (EN)</a> <a href="../Jonathan-Veit-Lebenslauf.pdf" lang="de">Lebenslauf (DE)</a></nav></footer></body></html>
