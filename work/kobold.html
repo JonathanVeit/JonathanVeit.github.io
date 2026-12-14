@@ -6,10 +6,10 @@
 <link rel="canonical" href="https://jonathanveit.github.io/work/kobold.html">
 <meta property="og:type" content="website"><meta property="og:url" content="https://jonathanveit.github.io/work/kobold.html">
 <meta property="og:title" content="Kobold · Jonathan Veit"><meta property="og:description" content="I built an Android QA tool that lets an AI agent play by looking at the screen and tapping. Device logs and frame checks decide whether a test passes.">
-<meta property="og:image" content="https://jonathanveit.github.io/assets/og/kobold.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://jonathanveit.github.io/assets/og/kobold.png?v=3"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg?v=2" type="image/svg+xml">
 <link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/css/site.css?v=fw26"><script src="../assets/js/zoom.js?v=7" defer></script>
+<link rel="stylesheet" href="../assets/css/site.css?v=sl2"><script src="../assets/js/zoom.js?v=7" defer></script>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
 <main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Personal project · Since September 2026</p><h1>Kobold</h1><p class="subtitle">Testing Unity games on real phones</p><p class="lead">I built an Android QA tool that lets an AI agent play a game by looking at the screen and tapping. Device logs and frame checks decide whether a test passes.</p></header>
 <div class="study-facts"><p><b>My contribution</b>Solo project. I designed the runner and tested the first three milestones on real devices. Claude Code and Codex wrote parts of the code under my review.</p><p><b>Stack</b>Python 3.12, FastAPI, SQLite, MCP, Docker, adb / scrcpy, Codex CLI, Claude Code, Unity C# bridge</p></div>
@@ -26,12 +26,12 @@
       <div class="frame">
         <svg viewBox="0 0 720 330" role="img" aria-labelledby="kob-dg-title">
           <title id="kob-dg-title">Kobold: the console queues attempts; each attempt runs an agent CLI in a sandboxed container that drives a phone through MCP tools; oracles watch the device and decide the verdict</title>
-          <rect class="dg-box" x="20" y="40" width="150" height="70" rx="4"/><text class="dg-text" x="95" y="70" text-anchor="middle">Console · CLI · CI</text><text class="dg-small" x="95" y="90" text-anchor="middle">queue · reports</text>
-          <rect class="dg-box" x="220" y="20" width="230" height="130" rx="4"/><text class="dg-small" x="335" y="40" text-anchor="middle">sandboxed container, egress allowlist</text>
+          <rect class="dg-mine dg-be" x="20" y="40" width="150" height="70" rx="4"/><text class="dg-text" x="95" y="70" text-anchor="middle">Console · CLI · CI</text><text class="dg-small" x="95" y="90" text-anchor="middle">queue · reports</text>
+          <rect class="dg-box dg-be" x="220" y="20" width="230" height="130" rx="4"/><text class="dg-small" x="335" y="40" text-anchor="middle">sandboxed container, egress allowlist</text>
           <rect class="dg-box" x="240" y="55" width="190" height="75" rx="3"/><text class="dg-text" x="335" y="85" text-anchor="middle">Agent CLI</text><text class="dg-small" x="335" y="105" text-anchor="middle">Codex or Claude Code</text>
-          <rect class="dg-box" x="240" y="200" width="190" height="50" rx="3"/><text class="dg-text" x="335" y="222" text-anchor="middle">MCP tool surface</text><text class="dg-small" x="335" y="239" text-anchor="middle">screenshot · zoom · tap</text>
-          <rect class="dg-box" x="500" y="180" width="90" height="120" rx="10"/><text class="dg-text" x="545" y="235" text-anchor="middle">Android</text><text class="dg-text" x="545" y="252" text-anchor="middle">phone</text>
-          <rect class="dg-mine" x="500" y="40" width="200" height="80" rx="4"/><text class="dg-text" x="600" y="68" text-anchor="middle">Oracles decide</text><text class="dg-small" x="600" y="88" text-anchor="middle">crash · ANR · stall · repeat</text><text class="dg-small" x="600" y="104" text-anchor="middle">app log · performance</text>
+          <rect class="dg-mine dg-be" x="240" y="200" width="190" height="50" rx="3"/><text class="dg-text" x="335" y="222" text-anchor="middle">MCP tool surface</text><text class="dg-small" x="335" y="239" text-anchor="middle">screenshot · zoom · tap</text>
+          <rect class="dg-box dg-cl" x="500" y="180" width="90" height="120" rx="10"/><text class="dg-text" x="545" y="235" text-anchor="middle">Android</text><text class="dg-text" x="545" y="252" text-anchor="middle">phone</text>
+          <rect class="dg-mine dg-be" x="500" y="40" width="200" height="80" rx="4"/><text class="dg-text" x="600" y="68" text-anchor="middle">Oracles decide</text><text class="dg-small" x="600" y="88" text-anchor="middle">crash · ANR · stall · repeat</text><text class="dg-small" x="600" y="104" text-anchor="middle">app log · performance</text>
           <path class="dg-line" d="M170 75H218" marker-end="url(#arrow)"/>
           <path class="dg-line" d="M335 130V198" marker-end="url(#arrow)"/>
           <path class="dg-line" d="M430 225H498" marker-end="url(#arrow)"/>
@@ -40,7 +40,7 @@
           <text class="dg-small" x="335" y="290" text-anchor="middle">agent text = evidence only</text>
         </svg>
       </div>
-      <figcaption>Simplified.</figcaption>
+      <figcaption>Simplified. Teal: Kobold’s own services. Orange: the game under test. Grey: outside tools. Filled: my code.</figcaption>
     </figure>
 
     <h2 id="key-decisions">Key decisions</h2>
