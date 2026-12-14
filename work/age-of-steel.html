@@ -11,15 +11,15 @@
 <link rel="preload" href="../assets/fonts/Archivo-Variable-Latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/css/site.css?v=sl2"><script src="../assets/js/zoom.js?v=7" defer></script>
 </head><body><a class="skip" href="#main">Skip to content</a><header class="top"><a class="me" href="../index.html">Jonathan Veit</a><nav aria-label="Main"><a href="../index.html#work" aria-current="page">Work</a><a href="../skills.html">Skills</a><a href="../about.html">About</a><a href="../Jonathan-Veit-CV.pdf" download>CV (EN)</a><a href="../Jonathan-Veit-Lebenslauf.pdf" download lang="de">CV (DE)</a><a href="../contact.html">Contact</a></nav></header>
-<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2025–2026</p><h1>Age of Steel</h1><p class="subtitle">One set of rules on phone and server</p><p class="lead">I wrote most of the backend, based on what I learned on Dawn of Ages.<br>Shared multiplayer maps, deterministic game logic, payments and a custom GM tool.</p></header>
-<div class="study-facts"><p><b>My contribution</b>I designed the backend in a team of two to three backend developers. I took care of the core libraries, the data models for the shared session workers and most of the Unity network layer. Using the studio’s approved AI tools, I built fraud monitoring end to end (Google Play and App Store integration, GM tool frontend) and the GM tool frontend for the shared-map mode. I reviewed every change and was on call for it.</p><p><b>Stack</b>C#, .NET 10, Azure Functions (isolated worker), PostgreSQL / EF Core, Redis, Azure Service Bus, Azure SignalR, Firebase Auth, Unity 6, Angular, Jenkins</p></div>
+<main id="main"><article><div class="wrap"><header class="study-head"><p class="eyebrow">Stratosphere Games · 2025–2026</p><h1>Age of Steel</h1><p class="subtitle">One set of rules on phone and server</p><p class="lead">I designed the backend together with one other developer, based on what I learned on Dawn of Ages.<br>Shared multiplayer maps, deterministic game logic, payments and a custom GM tool.</p></header>
+<div class="study-facts"><p><b>My contribution</b>I designed the backend with one other developer, in a team of two to three backend developers. We implemented it partly with coding agents. I took care of the core libraries, the data models for the shared session workers and most of the Unity network layer. I built fraud monitoring end to end (Google Play and App Store integration, GM tool) and the GM tool for the shared-map mode. I reviewed every change and was on call for it.</p><p><b>Stack</b>C#, .NET 10, Azure Functions (isolated worker), PostgreSQL / EF Core, Redis, Azure Service Bus, Azure SignalR, Firebase Auth, Unity 6, Angular, Jenkins</p></div>
 <nav class="contents" aria-label="In this case study"><a href="#a-new-backend">A new backend</a> <a href="#arch-title">Architecture</a> <a href="#dec-title">Key decisions</a></nav></div><figure class="shot two">
   <img src="../assets/img/games/aos-command.webp" width="1600" height="900" alt="Age of Steel: tanks and infantry fighting in a desert town">
   <img src="../assets/img/games/aos-base.webp" width="1500" height="844" alt="Age of Steel: a desert base with tents, trucks and fuel tanks seen from above">
   <figcaption><span>Age of Steel, in soft launch on iOS and Android since May 2026.</span> <span>Screenshots from the public <a href="https://play.google.com/store/apps/details?id=com.StratosphereGames.AgeofSteel">Google Play store page</a>. © Stratosphere Games.</span></figcaption>
 </figure><div class="wrap"><section class="block text">
     <h2 id="a-new-backend">A new backend</h2>
-    <p>My first professional project, Dawn of Ages, depended on a third-party backend service (PlayFab). For Age of Steel, my design dropped it completely. The core backend runs fully on Azure, with Firebase as the only external service. The architecture is also simpler: the Azure Functions server uses EF Core directly.</p>
+    <p>My first professional project, Dawn of Ages, depended on a third-party backend service (PlayFab). For Age of Steel, our design dropped it completely. The core backend runs fully on Azure, with Firebase as the only external service. The architecture is also simpler: the Azure Functions server uses EF Core directly.</p>
   </section>
 </div>
 
@@ -31,7 +31,7 @@
       <title id="dg-w-title">Age of Steel backend: the Unity client sends HTTPS command batches across the network to Azure Functions, which use PostgreSQL, Redis and Service Bus; live-session workers process queued commands; SignalR pushes changes back to the client. Firebase Auth handles sign-in only.</title>
       <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
       <rect class="dg-box dg-be" x="130" y="30" width="190" height="62" rx="4"/><text class="dg-text" x="225" y="58" text-anchor="middle">Firebase Auth</text><text class="dg-small" x="225" y="78" text-anchor="middle">issues sign-in token</text>
-      <rect class="dg-box dg-cl" x="110" y="160" width="230" height="96" rx="4"/><text class="dg-text" x="225" y="196" text-anchor="middle">Unity client</text><text class="dg-small" x="225" y="218" text-anchor="middle">shared ECS rules</text><text class="dg-small" x="225" y="238" text-anchor="middle">sends command batches</text>
+      <rect class="dg-mine dg-cl" x="110" y="160" width="230" height="96" rx="4"/><text class="dg-text" x="225" y="196" text-anchor="middle">Unity client</text><text class="dg-small" x="225" y="218" text-anchor="middle">shared ECS rules</text><text class="dg-small" x="225" y="238" text-anchor="middle">sends command batches</text>
       <rect class="dg-mine dg-be" x="560" y="140" width="210" height="136" rx="4"/><text class="dg-text" x="665" y="176" text-anchor="middle">Azure Functions</text><text class="dg-small" x="665" y="198" text-anchor="middle">HTTP API, auth</text><text class="dg-small" x="665" y="220" text-anchor="middle">re-runs commands with</text><text class="dg-small" x="665" y="240" text-anchor="middle">the same ECS rules</text>
       <rect class="dg-box dg-be" x="830" y="20" width="160" height="52" rx="4"/><text class="dg-text" x="910" y="51" text-anchor="middle">PostgreSQL</text>
       <rect class="dg-box dg-be" x="830" y="100" width="160" height="58" rx="4"/><text class="dg-text" x="910" y="125" text-anchor="middle">Redis</text><text class="dg-small" x="910" y="145" text-anchor="middle">ranks, auth cache</text>
@@ -53,7 +53,7 @@
       <title id="dg-n-title">Age of Steel backend, stacked: client and Firebase Auth above the network line, Azure Functions, data stores, Service Bus, workers and SignalR below it.</title>
       <defs><marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
       <rect class="dg-box dg-be" x="0" y="0" width="140" height="56" rx="4"/><text class="dg-text" x="70" y="25" text-anchor="middle">Firebase Auth</text><text class="dg-small" x="70" y="44" text-anchor="middle">issues sign-in token</text>
-      <rect class="dg-box dg-cl" x="170" y="0" width="160" height="76" rx="4"/><text class="dg-text" x="250" y="25" text-anchor="middle">Unity client</text><text class="dg-small" x="250" y="44" text-anchor="middle">shared ECS rules</text><text class="dg-small" x="250" y="62" text-anchor="middle">command batches</text>
+      <rect class="dg-mine dg-cl" x="170" y="0" width="160" height="76" rx="4"/><text class="dg-text" x="250" y="25" text-anchor="middle">Unity client</text><text class="dg-small" x="250" y="44" text-anchor="middle">shared ECS rules</text><text class="dg-small" x="250" y="62" text-anchor="middle">command batches</text>
       <path class="dg-line" d="M140 28H168" marker-end="url(#ahn)"/>
       <path class="dg-net" d="M0 118H330"/><text class="dg-small" x="0" y="110">the network</text>
       <path class="dg-line" d="M250 76V168" marker-end="url(#ahn)"/><text class="dg-small" x="258" y="150">HTTPS</text>
@@ -69,7 +69,7 @@
       <rect class="dg-box dg-be" x="0" y="424" width="104" height="64" rx="4"/><text class="dg-text" x="52" y="452" text-anchor="middle">SignalR</text><text class="dg-small" x="52" y="472" text-anchor="middle">pushes to client</text>
       <path class="dg-line" d="M130 456H106" marker-end="url(#ahn)"/>
     </svg>
-    </div><figcaption>Simplified. Teal: server side. Orange: Unity client. Filled: the parts whose design was mine.</figcaption>
+    </div><figcaption>Teal: server side. Orange: Unity client. Filled: the parts I designed or built.</figcaption>
   </figure>
 </section></div>
 
@@ -78,27 +78,27 @@
     <h2 id="dec-title">Key decisions</h2>
     <div class="decision">
       <h3>Moving away from PlayFab</h3>
-      <p>Dawn of Ages started on PlayFab, with constraints inherited from an earlier project, and I relied too much on PlayFab features for player data and leaderboards. As the game grew, that became costly and limiting for new features. So I wrote a cost review with benefit, effort and risk for each part, and together with my team we built those domains on our own Azure services for Age of Steel: leaderboards in Redis, player data in PostgreSQL and compressed balancing data over our CDN.</p>
+      <p>Dawn of Ages started on PlayFab, with constraints inherited from an earlier project, and I relied too much on PlayFab features for player data and leaderboards. As the game grew, that became costly and limiting for new features. On Dawn of Ages we cut the costs by improving our custom data format and compressing it. For the new game I wrote a cost review with benefit, effort and risk for each part, and together with my team we built those domains on our own Azure services for Age of Steel: leaderboards in Redis, player data in PostgreSQL and compressed balancing data over our CDN.</p>
     </div>
     <div class="decision">
       <h3>Server re-simulation</h3>
-      <p>As in Dawn of Ages, the client and server share the same deterministic ECS game logic, so all player interactions get real-time feedback in the game. If the server disagrees with the client’s outcome, it triggers a soft reload.</p>
+      <p>As in Dawn of Ages, the client and server share the same deterministic ECS game logic. The player sees each result right away. If the server disagrees with the client’s outcome, it triggers a soft reload.</p>
     </div>
     <div class="decision">
       <h3>Session queues</h3>
-      <p>The real-time multiplayer features needed new infrastructure to support more players per group. That’s why we went with session-enabled Service Bus queues. Commands for each shared map get queued into their own Service Bus session, so they run in order on one worker instead of using database locks. Delivery is at-least-once, so consumers are idempotent.&nbsp;</p>
+      <p>The shared-map features needed new infrastructure to support more players per group. That’s why we went with session-enabled Service Bus queues. Commands for each shared map get queued into their own Service Bus session, so they run in order on one worker instead of using database locks. Delivery is at-least-once, and every consumer is idempotent.&nbsp;</p>
     </div>
 
     <h2 id="built-title">Also built</h2>
     <ul>
-        <li>Most of the Unity network layer and a local backend mock, so the game runs without a server in offline mode</li>
+        <li>Most of the Unity network layer and a local backend mock for offline mode</li>
         <li>Receipt validation for Google Play and the App Store, refund webhooks and fraud alerts</li>
         <li>An analytics framework with typed events, sending to several services such as GameAnalytics, Tenjin, Unity Analytics and the Facebook SDK</li>
         <li>Clans, chat, leaderboards and a KPI dashboard with BigQuery</li>
     </ul>
 
     <h2 id="diff-title">What I’d do differently</h2>
-    <p>I’d settle how background workers are versioned before the first one ships.</p>
+    <p>Our original design had no direct versioning for the background workers, so a worker could not reject commands from older client versions. I’d build that in before the first worker ships.</p>
     
     <nav class="pager" aria-label="Case studies">
       <a href="../index.html#work">All work</a>

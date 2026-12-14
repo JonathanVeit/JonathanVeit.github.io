@@ -17,10 +17,9 @@
   <header class="head about">
     <div>
       <h1>About</h1>
-      <p>I build the servers of live mobile games, and the client code that talks to them. Since 2020 I’ve worked on four live-service titles at Stratosphere Games, first in Berlin and later fully remote. On Dawn of Ages I’m the main author of the game server, and I later designed the backend for Age of Steel.</p>
-      <p>What I enjoy most is what players usually don’t even see: a server that keeps the game running, releases without downtime, and systems that can grow with the game.</p>
+      <p>I build the servers of live mobile games, and the client code that talks to them. Since 2020 I’ve worked on four live-service titles at Stratosphere Games, first in Berlin and later fully remote. On Dawn of Ages I’m the main author of the game server, and I later designed the backend for Age of Steel together with one other developer.</p>
+      <p>What I enjoy most is the part players don’t see: a server that keeps the game running and releases without downtime.</p>
       <p>I’ve been making games since 8th grade, starting with the Blender Game Engine.</p>
-      <p>From early 2027, I’m looking for a long-term remote role where I can own backend features of live games. Get in touch, or download my CV.</p>
     </div>
     <figure>
       <img src="/assets/img/jonathan-full.webp?v=3" width="640" height="720" alt="Portrait of Jonathan Veit">
@@ -99,8 +98,8 @@
     <h2 id="how-title">How I work</h2>
     <div class="how">
       <div><h3>Specs before code</h3><p>For bigger features I first write down what it should do, what it should not do and how to test it. The first live-session mode on Age of Steel, for example, shipped in eleven planned phases this way.</p></div>
-      <div><h3>Tests</h3><p>All my projects have large test suites. Even the main architecture rules are tests, so if a coding agent breaks one, it won’t go unnoticed.</p></div>
-      <div><h3>Learning from my own design</h3><p>On Dawn of Ages I relied too much on PlayFab for player data and leaderboards, and as the game grew, that became costly and limiting. For Age of Steel, the team and I moved those parts to our own Azure services (<a href="/work/age-of-steel.html">case study</a>). For Kobold, I investigated where the tokens actually went before cutting the image data (<a href="/work/kobold.html">case study</a>).</p></div>
+      <div><h3>Tests</h3><p>Crumple Crew alone has over 2,500 automated tests. Even the main architecture rules are tests. If a coding agent breaks one, a test fails.</p></div>
+      <div><h3>Learning from my own design</h3><p>On Dawn of Ages I relied too much on PlayFab for player data and leaderboards, and as the game grew, that became costly and limiting. For Age of Steel, the team and I built those parts on our own Azure services (<a href="/work/age-of-steel.html">case study</a>). For Kobold, I investigated where the tokens actually went before cutting the image data (<a href="/work/kobold.html">case study</a>).</p></div>
       <div><h3>How I use AI</h3><p>I use Claude Code and Codex at work, and with my own subscriptions at home, with several agent sessions in parallel in Herdr. Agents work from my written specs, review agents check each change, and the main architecture rules are tests.</p></div>
     </div>
   </section>
@@ -161,7 +160,7 @@
         <li>A GPU server (Radeon RX 7900 XTX, 24 GB) runs open-weight models through Ollama and LM Studio, and whisper.cpp for the video-to-shorts speech-to-text</li>
         <li>A home server runs the agents I use every day, built on Hermes and OpenClaw: an assistant, a media operator and a language tutor, in Docker with scheduled jobs and a Telegram front end</li>
         <li>Version-controlled Compose stacks with hourly backups</li>
-      </ul><div class="staff"><img src="/assets/img/homelab/cats.webp" width="800" height="784" alt="An orange cat and a grey-and-white cat asleep, cuddled up on a quilt" loading="lazy"><p><b>Staff</b>My employees. Their uptime is excellent, as long as nobody needs them to be awake.</p></div></div></div>
+      </ul><div class="staff"><img src="/assets/img/homelab/cats.webp" width="800" height="784" alt="An orange cat and a grey-and-white cat asleep, cuddled up on a quilt" loading="lazy"><p><b>Staff</b>My employees.</p></div></div></div>
   </section>
 </div>
 </main>

@@ -50,25 +50,25 @@
           <path class="dg-line" d="M210 225H268" marker-end="url(#arrow)"/>
         </svg>
       </div>
-      <figcaption>Simplified. Orange: runs in the Unity game. Grey: data. Filled: my design, which is everything shown.</figcaption>
+      <figcaption>Orange: runs in the Unity game. Grey: data. Filled: my design, which is everything shown.</figcaption>
     </figure>
 
     <h2 id="key-decisions">Key decisions</h2>
     <div class="decision">
-      <h3>An editor that can’t save a broken level</h3>
-      <p>Every edit goes through one model that clamps or refuses it, so any level always passes the same validation as the premade ones. Undo works on that model too. Old level files upgrade when they load, so a level built today keeps working after format changes in the future.</p>
+      <h3>Level editor</h3>
+      <p>Every edit goes through one model that clamps or refuses it, so any level always passes the same validation as the premade ones. Undo works on that model too. Old level files upgrade when they load.</p>
     </div>
     <div class="decision">
-      <h3>Replays record what was drawn, not the physics</h3>
+      <h3>Replays</h3>
       <p>Instead of re-running the physics, replays store what each renderer showed, as timelines that only grow when something changes. Sampling follows only what moves: awake bodies every physics step, calm objects every fourth step, pooled blood splats every 32nd. The game keeps only the last 30 seconds, the player cuts a clip of up to 10 seconds, and the game makes an upright poster and opens the share sheet.</p>
     </div>
     <div class="decision">
-      <h3>Effects never touch the physics</h3>
+      <h3>Separate random numbers for effects</h3>
       <p>Blood, sparks and sound variants take their random numbers from their own sources, never from the one Unity physics uses. Therefore a new effect can’t change how a run plays out.</p>
     </div>
     <div class="decision">
-      <h3>A test loop that keeps up with the agents</h3>
-      <p>Two coding agents produce changes faster than the Unity editor can even start. So I built a persistent Unity test server, which reduced a typical test run from about a minute to five seconds on average. Screenshot tests and layout audits check every screen in landscape and portrait formats and in all eight languages, so text never overflows its box.</p>
+      <h3>Test loop</h3>
+      <p>Two coding agents produce changes faster than the Unity editor can even start. So I built a persistent Unity test server, which reduced a typical test run from about a minute to five seconds on average. Screenshot tests and layout audits check every screen in landscape and portrait formats and in all eight languages and catch text that overflows its box.</p>
     </div>
 
     <h2 id="also-built">Also built</h2>
